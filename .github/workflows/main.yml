@@ -24,9 +24,19 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Find project root, install & build
+      - name: Auto-unzip if .zip uploaded, install & build APK
         run: |
-          PKG_PATH=$(find . -maxdepth 3 -name "package.json" | head -n 1)
+          ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Unzipping $ZIP_FILE..."
+            unzip -q -o "$ZIP_FILE" -d ./unpacked_app
+          fi
+          PKG_PATH=$(find . -maxdepth 4 -name "package.json" | head -n 1)
+          if [ -z "$PKG_PATH" ]; then
+            echo "ERROR: No package.json or .zip file found in repository!"
+            ls -la
+            exit 1
+          fi
           echo "Found package.json at: $PKG_PATH"
           PROJECT_DIR=$(dirname "$PKG_PATH")
           cd "$PROJECT_DIR"
